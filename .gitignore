@@ -11,6 +11,10 @@ vgcore.*
 .clangd
 *.json
 *.qss
+.vscode/
+
+# Agents
+.junie/
 
 # External resources
 sounds/

@@ -1,73 +1,113 @@
-CC=g++
-CXXFLAGS=-g -c -Wall $(INCLUDES)
-LDFLAGS=$(shell pkg-config --libs sdl2 glew) -lSDL2_image -lSDL2_mixer -lSDL2_ttf -lpng
+#build conf
+JOBS := $(shell nproc)
 
-#-I/usr/include/SDL3 \
-#-I/usr/include/SDL3/SDL3_image \
-#-I/usr/include/SDL3/SDL3_mixer \
-#-I/usr/include/SDL3/SDL3_ttf
+#compiler
+CXX := g++
 
-INCLUDES=-Iinclude
-SRC_DIR=src
-BUILD_DIR=build
-HEADERS=$(wildcard include/*.h)
+#compiler flags
+CPPFLAGS := -Iinclude $(shell pkg-config --cflags sdl2 glew)
+						#SDL2_mixer SDL2_image SDL2_ttf
+CXXFLAGS := -std=c++17 -g -Wall
 
+#linker flags
+LDFLAGS :=
+LDLIBS := $(shell pkg-config --libs sdl2 glew) \
+			-lSDL2_image -lSDL2_mixer -lSDL2_ttf -lpng
+
+#project structure
+SRC_DIR := src
+BUILD_DIR := build
+HEADERS := $(wildcard include/*.h)
+
+#object files
 OBJS = $(BUILD_DIR)/main.o \
        $(BUILD_DIR)/render.o \
+       $(BUILD_DIR)/gl_render.o \
        $(BUILD_DIR)/util.o \
        $(BUILD_DIR)/menu.o \
        $(BUILD_DIR)/input.o \
        $(BUILD_DIR)/sprite.o \
        $(BUILD_DIR)/character.o \
+       $(BUILD_DIR)/metadata.o \
+       $(BUILD_DIR)/font.o
 
-ifeq ($(strip $(LDFLAGS)),)
+ifeq ($(strip $(LDLIBS)),)
 	# fallback if pkg-config is not available or does not provide flags
-	LDFLAGS=-lSDL2 # provide alternative linker flags
+	LDLIBS=-lSDL2 # provide alternative linker flags
 endif
 
-all: $(BUILD_DIR) $(OBJS)
-	$(CC) $(OBJS) -o game $(LDFLAGS)
-	rm -rfv $(BUILD_DIR)
+.PHONY: all run clean fresh setup install uninstall
+
+#default target
+all: game
+	@echo "MAKEFILE: start target: all"
+
+#create build dir
+$(BUILD_DIR):
+	@echo "MAKEFILE: start target: '@(BUILD_DIR)'"
+	mkdir -p $@
+
+#link exe
+game: $(OBJS)
+	@echo "MAKEFILE: start target: game"
+	$(CXX) $(LDFLAGS) $(OBJS) $(LDLIBS) -o $@
+
+#run exe
+run: game
+	@echo "MAKEFILE: start target: run"
 	./game
 
-## -- compile rules --
-$(BUILD_DIR)/main.o: $(SRC_DIR)/main.cpp $(HEADERS)
-	$(CC) $(CXXFLAGS) $(SRC_DIR)/main.cpp $(shell pkg-config --cflags sdl2) -o $@
+#clean build artifacts
+clean:
+	@echo "MAKEFILE: start target: clean"
+	@echo "MAKEFILE: Deleting old exe and build dir..."
+	rm -fv ./game
+	rm -rfv $(BUILD_DIR)
 
-$(BUILD_DIR)/render.o: $(SRC_DIR)/render.cpp $(HEADERS)
-	$(CC) $(CXXFLAGS) $(SRC_DIR)/render.cpp $(shell pkg-config --cflags sdl2) -o $@
+#clean and build sequentially
+fresh:
+	$(MAKE) clean
+	$(MAKE) -j$(JOBS) all
+	$(MAKE) run
 
-$(BUILD_DIR)/util.o: $(SRC_DIR)/util.cpp $(HEADERS)
-	$(CC) $(CXXFLAGS) $(SRC_DIR)/util.cpp $(shell pkg-config --cflags sdl2) -o $@
+#compile all sources
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.cpp $(HEADERS) | $(BUILD_DIR)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
 
-$(BUILD_DIR)/menu.o: $(SRC_DIR)/menu.cpp $(HEADERS)
-	$(CC) $(CXXFLAGS) $(SRC_DIR)/menu.cpp $(shell pkg-config --cflags sdl2) -o $@
+#compile sources
+#$(BUILD_DIR)/main.o: $(SRC_DIR)/main.cpp $(HEADERS) | $(BUILD_DIR)
+#	$(CXX) $(CXXFLAGS) -c $< $(shell pkg-config --cflags sdl2) -o $@
+#
+#$(BUILD_DIR)/render.o: $(SRC_DIR)/render.cpp $(HEADERS) | $(BUILD_DIR)
+#	$(CXX) $(CXXFLAGS) -c $< $(shell pkg-config --cflags sdl2) -o $@
+#
+#$(BUILD_DIR)/gl_render.o: $(SRC_DIR)/gl_render.cpp $(HEADERS) | $(BUILD_DIR)
+#	$(CXX) $(CXXFLAGS) -c $< $(shell pkg-config --cflags sdl2) -o $@
+#
+#$(BUILD_DIR)/util.o: $(SRC_DIR)/util.cpp $(HEADERS) | $(BUILD_DIR)
+#	$(CXX) $(CXXFLAGS) -c $< $(shell pkg-config --cflags sdl2) -o $@
+#
+#$(BUILD_DIR)/menu.o: $(SRC_DIR)/menu.cpp $(HEADERS) | $(BUILD_DIR)
+#	$(CXX) $(cxxflags) -c $< $(shell pkg-config --cflags sdl2) -o $@
+#
+#$(BUILD_DIR)/input.o: $(SRC_DIR)/input.cpp $(HEADERS) | $(BUILD_DIR)
+#	$(CXX) $(CXXFLAGS) -c $< $(shell pkg-config --cflags sdl2) -o $@
+#
+#$(BUILD_DIR)/sprite.o: $(SRC_DIR)/sprite.cpp $(HEADERS) | $(BUILD_DIR)
+#	$(CXX) $(CXXFLAGS) -c $< $(shell pkg-config --cflags sdl2) -o $@
+#
+#$(BUILD_DIR)/character.o: $(SRC_DIR)/character.cpp $(HEADERS) | $(BUILD_DIR)
+#	$(CXX) $(CXXFLAGS) -c $< $(shell pkg-config --cflags sdl2) -o $@
+#
+#$(BUILD_DIR)/font.o: $(SRC_DIR)/font.cpp $(HEADERS) | $(BUILD_DIR)
+#	$(CXX) $(CXXFLAGS) -c $< $(SRC_DIR)/font.cpp $(shell pkg-config --cflags sdl2) -o $@
+#
+#$(BUILD_DIR)/metadata.o: $(SRC_DIR)/metadata.cpp $(HEADERS) | $(BUILD_DIR)
+#	$(CXX) $(CXXFLAGS) -c $< $(SRC_DIR)/metadata.cpp $(shell pkg-config --cflags sdl2) -o $@
 
-$(BUILD_DIR)/input.o: $(SRC_DIR)/input.cpp $(HEADERS)
-	$(CC) $(CXXFLAGS) $(SRC_DIR)/input.cpp $(shell pkg-config --cflags sdl2) -o $@
-
-$(BUILD_DIR)/sprite.o: $(SRC_DIR)/sprite.cpp $(HEADERS)
-	$(CC) $(CXXFLAGS) $(SRC_DIR)/sprite.cpp $(shell pkg-config --cflags sdl2) -o $@
-
-$(BUILD_DIR)/character.o: $(SRC_DIR)/character.cpp $(HEADERS)
-	$(CC) $(CXXFLAGS) $(SRC_DIR)/character.cpp $(shell pkg-config --cflags sdl2) -o $@
-
-## -- setup build dir --
-$(BUILD_DIR):
-	mkdir -p $(BUILD_DIR)
-
-## -- utilities --
+#misc
 setup:
 	bash setup.sh
-
-clean: 
-	@echo "Cleaning everything..."
-	rm -rf $(BUILD_DIR)
-	rm -f game
-
-leanclean:
-	@echo "Cleaning objects only..."
-	rm -rf $(BUILD_DIR)
 
 install:
 	mkdir -p /tmp/metadata-fetcher/
