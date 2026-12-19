@@ -82,7 +82,7 @@ PNGDisplayInfo ExtractPNGInfo(const char* filename)
     /*std::cout << "PNG Info " << "Width: " << out.width << ", Height: " << out.height
               << ", Bit Depth: " << out.bitDepth << std::endl;
               */
-        
+
     out.lines.insert(out.lines.begin(),
       "PNG Info W:" + std::to_string(out.width)  +
       "  H:"        + std::to_string(out.height) +
@@ -97,7 +97,7 @@ void ReadTextChunks(png_structp png, png_infop info)
 {
   int num_text = 0;
   png_textp text_data = nullptr;
-  
+
   // Retrieve the text chunks (tEXt, zTXt, iTXt)
   num_text = png_get_text(png, info, &text_data, &num_text);
 
@@ -187,7 +187,7 @@ void PrintPNGInfo(const char* filename)
   png_get_IHDR(png, info, &width, &height, &bit_depth, &color_type, nullptr, nullptr, nullptr);
   std::cout << "PNG Info " << "Width: " << width << ", Height: " << height
             << ", Bit Depth: " << bit_depth << std::endl;
-      
+
   //Cleanup
   png_destroy_read_struct(&png, &info, nullptr);
 }

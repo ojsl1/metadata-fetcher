@@ -5,6 +5,7 @@ build/
 *.o
 *.gch
 vgcore.*
+game
 
 # Editor files
 .idea/
@@ -20,7 +21,7 @@ vgcore.*
 sounds/
 resources/
 assets/
-tests/
+test/
 include/unused
 
 *.png

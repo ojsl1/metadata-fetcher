@@ -74,7 +74,7 @@ public:
 
   using AnimMap = std::unordered_map<AnimationState, AnimationData>;
 
-  static AnimMap loadAnimationConfig(const std::string &id, const std::string &fileName);
+  static AnimMap loadAnimationConfig(const std::string &id, const std::string &filename);
 
   Character(const std::string &id, int x, int y, const AnimMap &anims);
 

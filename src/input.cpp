@@ -8,7 +8,6 @@ Mouse::Mouse(int w, int h, const char* mouseImagePath)
     dRectMouse = {0,0,w,h}; // x,y,w,h
 
     point = {0,0,1,1}; // x,y,w,h
-    
     if (!mouseImagePath){
       mouseImagePath = "assets/mouse-fallback.png";
     }

@@ -81,13 +81,22 @@ Character::AnimMap Character::loadAnimationConfig(const std::string &id, const s
 
 Character::Character(const std::string &id, int x, int y, const AnimMap &anims)
   : SurfaceSprite(id, x, y,
-            anims.at(AnimationState::IDLE).frameWidth,
-            anims.at(AnimationState::IDLE).frameHeight,
-            anims.at(AnimationState::IDLE).spritesheetPath.c_str(),
-            SDL_Rect{ anims.at(AnimationState::IDLE).startX,
-                      anims.at(AnimationState::IDLE).startY,
-                      anims.at(AnimationState::IDLE).frameWidth,
-                      anims.at(AnimationState::IDLE).frameHeight })
+            anims.count(AnimationState::IDLE)
+              ? anims.at(AnimationState::IDLE).frameWidth
+              : 0,
+            anims.count(AnimationState::IDLE)
+              ? anims.at(AnimationState::IDLE).frameHeight
+              : 0,
+            anims.count(AnimationState::IDLE)
+              ? anims.at(AnimationState::IDLE).spritesheetPath.c_str()
+              : nullptr,
+            anims.count(AnimationState::IDLE)
+            ? SDL_Rect{
+                        anims.at(AnimationState::IDLE).startX,
+                        anims.at(AnimationState::IDLE).startY,
+                        anims.at(AnimationState::IDLE).frameWidth,
+                        anims.at(AnimationState::IDLE).frameHeight}
+            : SDL_Rect{0,0,0,0})
     , animations(anims)
     , currentState(AnimationState::IDLE)
     , idleState(AnimationState::IDLE)
@@ -120,6 +129,9 @@ Character::Character(const std::string &id, int x, int y, const AnimMap &anims)
 
 void Character::Update(double deltaTime, const char* debugName)
 {
+  if (animations.find(currentState) == animations.end()) {
+    return;
+  }
   AnimationData &anim = animations[currentState];
 
   //SDL_Log("Player dstRect: w=%d h=%d x=%d y=%d", dRectSprite.w, dRectSprite.h, dRectSprite.x, dRectSprite.y);
@@ -202,7 +214,11 @@ void Character::Update(double deltaTime, const char* debugName)
 
 void Character::move(int dx, int dy)
 {
+  if (animations.find(currentState) == animations.end()) {
+    return;
+  }
   AnimationData &anim = animations[currentState];
+
   dRectSprite.x += dx * anim.speed;
   dRectSprite.y += dy * anim.speed;
 }
@@ -212,6 +228,10 @@ void Character::move(int dx, int dy)
  */
 void Character::playAnimation(AnimationState newState, int durationMs)
 {
+  if (animations.find(newState) == animations.end()) {
+    return;
+  }
+
   if (currentState != newState) {
       currentState = newState;
       animationTimer = durationMs;

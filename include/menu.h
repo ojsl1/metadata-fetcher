@@ -35,7 +35,7 @@ public:
   };
 
   Menu(IRenderer &ren, Mouse &mouse, bool v);
-  
+
   void setVisible(bool v) { visible_ = v; }
   bool isVisible() const { return visible_; }
 

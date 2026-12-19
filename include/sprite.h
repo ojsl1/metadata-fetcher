@@ -51,7 +51,7 @@ public:
   // @brief Toggle between states.
   void Toggle();
   void DetectCollisions(Mouse &mouse);
-  // @brief Set a callback for toggle actions. 
+  // @brief Set a callback for toggle actions.
   void SetToggleCallback(std::function<void(bool)> callback);
   // @brief Set the alternate surface.
   void SetAlternateSprite(SDL_Surface *alternate);
@@ -69,7 +69,7 @@ public:
 
 class GLSprite : public ISprite {
 public:
-  // OpenGL sprite 
+  // OpenGL sprite
 };
 
 class VKSprite : public ISprite {
